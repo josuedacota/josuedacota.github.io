@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Josué Cocoma · Bases de datos y desarrollo</title>
+<meta name="description" content="Portafolio de Josué David Cocoma Tascon, estudiante de Ingeniería de Sistemas (Univalle) y tecnólogo ADSI (SENA), enfocado en bases de datos con SQL y PostgreSQL.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0f1417; --panel:#151c20; --panel-2:#1b2429; --line:#26323a;
+    --text:#d9e2e6; --muted:#8a9ba4; --accent:#4fd1a5; --accent-2:#f2b84b;
+    --kw:#7cc4ff; --str:#f2b84b; --num:#e98ab4; --comment:#5f727c;
+    --mono:'JetBrains Mono',ui-monospace,Consolas,monospace;
+    --sans:'Inter',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);line-height:1.6;font-size:16px}
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:960px;margin:0 auto;padding:0 20px}
+
+  /* Barra superior */
+  nav{position:sticky;top:0;z-index:10;background:rgba(15,20,23,.88);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  nav .wrap{display:flex;align-items:center;justify-content:space-between;height:56px}
+  .logo{font-family:var(--mono);font-weight:700;color:var(--text)}
+  .logo span{color:var(--accent)}
+  nav ul{list-style:none;display:flex;gap:22px;margin:0;padding:0;font-family:var(--mono);font-size:14px}
+  nav ul a{color:var(--muted)}
+  nav ul a:hover{color:var(--accent);text-decoration:none}
+
+  /* Terminal de inicio */
+  header{padding:72px 0 40px}
+  .term{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+  .term-bar{display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--panel-2);border-bottom:1px solid var(--line);font-family:var(--mono);font-size:12px;color:var(--muted)}
+  .dot{width:11px;height:11px;border-radius:50%;background:#3a474f}
+  .dot:nth-child(1){background:#ef6b6b}.dot:nth-child(2){background:#f2b84b}.dot:nth-child(3){background:#4fd1a5}
+  .term-bar .title{margin-left:8px}
+  .term-body{padding:22px 22px 26px;font-family:var(--mono);font-size:15px;overflow-x:auto}
+  .prompt{color:var(--accent)}
+  .kw{color:var(--kw)} .str{color:var(--str)} .num{color:var(--num)} .cm{color:var(--comment)}
+  .cursor{display:inline-block;width:9px;height:1.1em;background:var(--accent);vertical-align:-3px;animation:blink 1s steps(1) infinite}
+  @keyframes blink{50%{opacity:0}}
+  .result{margin-top:16px;opacity:0;transition:opacity .5s}
+  .result.show{opacity:1}
+  .result table{border-collapse:collapse;font-size:14px}
+  .result th,.result td{padding:4px 14px 4px 0;text-align:left;white-space:nowrap}
+  .result th{color:var(--muted);font-weight:400;border-bottom:1px dashed var(--line)}
+  .rows{color:var(--muted);font-size:13px;margin-top:8px}
+
+  .hero-text{margin-top:36px}
+  .hero-text h1{font-size:clamp(28px,5vw,42px);line-height:1.15;margin:0 0 12px;font-weight:600}
+  .hero-text h1 em{font-style:normal;color:var(--accent)}
+  .hero-text p{color:var(--muted);max-width:640px;margin:0 0 24px;font-size:17px}
+  .btns{display:flex;flex-wrap:wrap;gap:12px}
+  .btn{font-family:var(--mono);font-size:14px;padding:10px 16px;border-radius:8px;border:1px solid var(--line);color:var(--text);background:var(--panel)}
+  .btn:hover{border-color:var(--accent);text-decoration:none}
+  .btn.primary{background:var(--accent);color:#0b1a14;border-color:var(--accent);font-weight:600}
+
+  /* Secciones */
+  section{padding:56px 0;border-top:1px solid var(--line)}
+  .sec-head{font-family:var(--mono);margin:0 0 28px}
+  .sec-head .cm{display:block;font-size:13px;margin-bottom:4px}
+  .sec-head h2{margin:0;font-size:24px;font-weight:600;font-family:var(--sans)}
+
+  /* Proyectos */
+  .projects{display:grid;gap:20px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:24px;transition:border-color .2s,transform .2s}
+  .card:hover{border-color:#35505a;transform:translateY(-2px)}
+  .card.featured{border-left:3px solid var(--accent)}
+  .card-top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline}
+  .card h3{margin:0;font-size:19px}
+  .tag-ctx{font-family:var(--mono);font-size:12px;color:var(--accent-2)}
+  .card p{color:var(--muted);margin:10px 0 14px}
+  .card ul{margin:0 0 16px;padding-left:18px;color:var(--text)}
+  .card li{margin-bottom:6px}
+  .card li::marker{color:var(--accent)}
+  .stack{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+  .chip{font-family:var(--mono);font-size:12px;padding:3px 9px;border-radius:999px;background:var(--panel-2);border:1px solid var(--line);color:var(--kw)}
+  .card a.repo{font-family:var(--mono);font-size:14px}
+  .shot{margin:0 0 16px;border:1px dashed var(--line);border-radius:8px;padding:28px;text-align:center;color:var(--muted);font-family:var(--mono);font-size:13px}
+  .shot img{max-width:100%;border-radius:6px;display:block}
+  .shots{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 16px}
+  .shots img{width:100%;height:240px;object-fit:cover;object-position:top;border-radius:8px;border:1px solid var(--line);display:block}
+  @media (max-width:640px){.shots{grid-template-columns:1fr}.shots img{height:auto}}
+
+  /* Habilidades */
+  .skills{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+  .skill{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px 20px}
+  .skill h3{margin:0 0 10px;font-size:15px;font-family:var(--mono);color:var(--accent)}
+  .skill .stack{margin:0}
+  .skill.learning .chip{color:var(--muted)}
+
+  /* Formación */
+  .timeline{display:grid;gap:14px}
+  .item{display:grid;grid-template-columns:150px 1fr;gap:16px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px 20px}
+  .item .when{font-family:var(--mono);font-size:13px;color:var(--accent-2)}
+  .item h3{margin:0 0 4px;font-size:16px}
+  .item p{margin:0;color:var(--muted);font-size:15px}
+
+  /* Contacto */
+  .contact{display:flex;flex-wrap:wrap;gap:12px}
+  footer{padding:28px 0 40px;border-top:1px solid var(--line);color:var(--comment);font-family:var(--mono);font-size:13px}
+
+  @media (max-width:640px){
+    nav ul{gap:14px;font-size:13px}
+    nav ul li.hide-sm{display:none}
+    header{padding-top:40px}
+    .term-body{font-size:13px;padding:16px}
+    .item{grid-template-columns:1fr;gap:4px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    .cursor{animation:none}
+    .card,.result{transition:none}
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="logo" href="#inicio">josue<span>@</span>db</a>
+    <ul>
+      <li><a href="#proyectos">proyectos</a></li>
+      <li><a href="#habilidades">habilidades</a></li>
+      <li class="hide-sm"><a href="#formacion">formación</a></li>
+      <li><a href="#contacto">contacto</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header id="inicio">
+  <div class="wrap">
+    <div class="term" aria-label="Presentación en forma de consulta SQL">
+      <div class="term-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="title">psql — portafolio</span></div>
+      <div class="term-body">
+        <div><span class="prompt">portafolio=#</span> <span id="query"></span><span class="cursor" aria-hidden="true"></span></div>
+        <div class="result" id="result">
+          <table>
+            <thead><tr><th>nombre</th><th>enfoque</th><th>ubicación</th></tr></thead>
+            <tbody><tr><td>Josué Cocoma</td><td class="str">bases de datos</td><td>Valle del Cauca, CO</td></tr></tbody>
+          </table>
+          <div class="rows">(1 fila)</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-text">
+      <h1>Hola, soy Josué. Me gusta <em>construir y cuidar los datos</em> detrás de las aplicaciones.</h1>
+      <p>Estudiante de quinto semestre de Ingeniería de Sistemas en la Universidad del Valle y tecnólogo en Análisis y Desarrollo de Sistemas de Información (SENA). Busco una oportunidad remota como junior en bases de datos y desarrollo con SQL y PostgreSQL.</p>
+      <div class="btns">
+        <a class="btn primary" href="#proyectos">Ver proyectos</a>
+        <a class="btn" href="cv.pdf" target="_blank" rel="noopener">Descargar CV</a>
+        <a class="btn" href="https://github.com/josuedacota" target="_blank" rel="noopener">GitHub</a>
+        <a class="btn" href="https://www.linkedin.com/in/josue-cocoma" target="_blank" rel="noopener">LinkedIn</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section id="proyectos">
+  <div class="wrap">
+    <div class="sec-head"><span class="cm">-- SELECT * FROM proyectos ORDER BY relevancia DESC;</span><h2>Proyectos</h2></div>
+
+    <div class="projects">
+
+      <article class="card featured">
+        <div class="card-top">
+          <h3>Aplicación web de Natural Center + Botica</h3>
+          <span class="tag-ctx">Desarrollo de Software I · equipo de 5</span>
+        </div>
+        <p>Tienda en línea para las 2 sucursales de un centro naturista, con 3 roles: cliente, vendedor y administrador.</p>
+        <div class="shots">
+          <img src="img/natural-center.png" alt="Inicio y catálogo de la aplicación de Natural Center + Botica" loading="lazy">
+          <img src="img/natural-center-consultas.png" alt="Panel de consultas y estadísticas con gráfico de productos más vendidos" loading="lazy">
+        </div>
+        <ul>
+          <li>Diseñé la base de datos PostgreSQL de 10 tablas y escribí migraciones que actualizan el esquema sin borrar datos.</li>
+          <li>Evité ventas sin existencias validando y descontando el inventario en una sola transacción al confirmar cada pedido.</li>
+          <li>Construí 10 consultas estadísticas con filtro de fechas y 3 gráficos con Chart.js.</li>
+          <li>Generé comprobantes y reportes de ventas en PDF con una clase propia y los envío por correo.</li>
+        </ul>
+        <div class="stack">
+          <span class="chip">Java 17</span><span class="chip">Servlets / JSP</span><span class="chip">PostgreSQL</span><span class="chip">JDBC</span><span class="chip">Maven</span><span class="chip">Tomcat</span><span class="chip">Chart.js</span>
+        </div>
+        <a class="repo" href="https://github.com/josuedacota/natural-center-botica-web" target="_blank" rel="noopener">→ ver repositorio</a>
+      </article>
+
+      <article class="card">
+        <div class="card-top">
+          <h3>Laboratorio de microservicios con Docker y WSL2</h3>
+          <span class="tag-ctx">proyecto personal</span>
+        </div>
+        <p>Entorno de desarrollo modular con 5 servicios orquestados con Docker Compose sobre WSL2 (Ubuntu).</p>
+        <ul>
+          <li>Conecté los servicios con 2 redes virtuales aisladas (frontend y backend).</li>
+          <li>Dejé PostgreSQL solo en la red interna, sin puertos expuestos, con volúmenes persistentes.</li>
+          <li>Verifiqué la conexión de la API con la base de datos mediante un endpoint <code>/db-check</code>.</li>
+        </ul>
+        <div class="stack">
+          <span class="chip">Docker Compose</span><span class="chip">PostgreSQL</span><span class="chip">pgAdmin</span><span class="chip">Node.js / Express</span><span class="chip">Nginx</span><span class="chip">Jupyter</span>
+        </div>
+        <a class="repo" href="https://github.com/josuedacota/docker-wsl2-environment" target="_blank" rel="noopener">→ ver repositorio</a>
+      </article>
+
+      <article class="card">
+        <div class="card-top">
+          <h3>Intérprete de TxLang-UV</h3>
+          <span class="tag-ctx">curso FLP · en pareja</span>
+        </div>
+        <p>Intérprete de un lenguaje imperativo con referencias, bloques transaccionales <code>atomic</code>, registros y chequeo estático de tipos.</p>
+        <ul>
+          <li>Construí la base del intérprete y lo reorganicé en 8 módulos, agregando transacciones anidadas.</li>
+          <li>Validamos el intérprete con 150 pruebas automatizadas, incluidos 26 programas mal tipados.</li>
+        </ul>
+        <div class="stack">
+          <span class="chip">Racket</span><span class="chip">#lang eopl</span><span class="chip">SLLGEN</span><span class="chip">Git</span>
+        </div>
+        <a class="repo" href="https://github.com/josuedacota/flp-2026-2-proyecto-txlang-uv" target="_blank" rel="noopener">→ ver repositorio</a>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+<section id="habilidades">
+  <div class="wrap">
+    <div class="sec-head"><span class="cm">-- SELECT categoria, herramientas FROM habilidades;</span><h2>Habilidades</h2></div>
+    <div class="skills">
+      <div class="skill">
+        <h3>bases_de_datos</h3>
+        <div class="stack"><span class="chip">SQL</span><span class="chip">PostgreSQL</span><span class="chip">Diseño de BD</span><span class="chip">Transacciones</span><span class="chip">Migraciones</span><span class="chip">pgAdmin</span></div>
+      </div>
+      <div class="skill">
+        <h3>desarrollo</h3>
+        <div class="stack"><span class="chip">Java 17</span><span class="chip">Servlets / JSP</span><span class="chip">JDBC</span><span class="chip">Maven</span><span class="chip">HTML</span><span class="chip">CSS</span></div>
+      </div>
+      <div class="skill">
+        <h3>contenedores_y_versiones</h3>
+        <div class="stack"><span class="chip">Docker</span><span class="chip">Docker Compose</span><span class="chip">WSL2</span><span class="chip">Git</span><span class="chip">GitHub</span></div>
+      </div>
+      <div class="skill">
+        <h3>analisis_y_diseno</h3>
+        <div class="stack"><span class="chip">UML</span><span class="chip">Requisitos</span><span class="chip">Pruebas de software</span><span class="chip">Excel</span></div>
+      </div>
+      <div class="skill learning">
+        <h3>aprendiendo</h3>
+        <div class="stack"><span class="chip">Linux</span><span class="chip">Python</span><span class="chip">Node.js</span><span class="chip">Nginx</span><span class="chip">Racket</span><span class="chip">Redes (Packet Tracer)</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="formacion">
+  <div class="wrap">
+    <div class="sec-head"><span class="cm">-- SELECT * FROM formacion ORDER BY fecha DESC;</span><h2>Formación y experiencia</h2></div>
+    <div class="timeline">
+      <div class="item">
+        <div class="when">2024 – en curso</div>
+        <div><h3>Ingeniería de Sistemas · Universidad del Valle</h3><p>Quinto semestre.</p></div>
+      </div>
+      <div class="item">
+        <div class="when">2021 – 2023</div>
+        <div><h3>Tecnólogo en Análisis y Desarrollo de Sistemas de Información · SENA</h3><p>Con etapa práctica.</p></div>
+      </div>
+      <div class="item">
+        <div class="when">actual</div>
+        <div><h3>Ventas y administración · Natural Center</h3><p>Atención al cliente, caja, reportes por turno e inventario en Abarrotes Punto de Venta.</p></div>
+      </div>
+      <div class="item">
+        <div class="when">certificados</div>
+        <div><h3>Cisco Networking Academy y SENA</h3><p>NDG Linux Unhatched · Introduction to Packet Tracer · Inteligencia Artificial y Aplicaciones en Python.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="contacto">
+  <div class="wrap">
+    <div class="sec-head"><span class="cm">-- INSERT INTO contactos VALUES ('tú');</span><h2>Hablemos</h2></div>
+    <p style="color:var(--muted);margin:0 0 20px;max-width:600px">Disponible para trabajo remoto a tiempo parcial · zona horaria de Colombia (UTC-5) · español nativo, inglés intermedio.</p>
+    <div class="contact">
+      <a class="btn primary" href="mailto:jdcocoma@gmail.com">jdcocoma@gmail.com</a>
+      <a class="btn" href="https://www.linkedin.com/in/josue-cocoma" target="_blank" rel="noopener">LinkedIn</a>
+      <a class="btn" href="https://github.com/josuedacota" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">-- hecho a mano por Josué Cocoma · <span id="year"></span></div>
+</footer>
+
+<script>
+  document.getElementById('year').textContent = new Date().getFullYear();
+  (function(){
+    var q = document.getElementById('query');
+    var res = document.getElementById('result');
+    var parts = [
+      ['kw','SELECT'],['',' nombre, enfoque, ubicación '],['kw','FROM'],['',' estudiantes '],
+      ['kw','WHERE'],['',' nombre = '],['str',"'Josué'"],['',';']
+    ];
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function render(n){
+      var html = '', count = 0;
+      for (var i=0;i<parts.length;i++){
+        var cls = parts[i][0], txt = parts[i][1];
+        var take = Math.max(0, Math.min(txt.length, n - count));
+        count += txt.length;
+        if (!take) break;
+        var t = txt.slice(0,take).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+        html += cls ? '<span class="'+cls+'">'+t+'</span>' : t;
+      }
+      q.innerHTML = html;
+    }
+    var total = parts.reduce(function(s,p){return s+p[1].length;},0);
+    if (reduce){ render(total); res.classList.add('show'); return; }
+    var i = 0;
+    var timer = setInterval(function(){
+      i++; render(i);
+      if (i >= total){ clearInterval(timer); setTimeout(function(){ res.classList.add('show'); }, 350); }
+    }, 38);
+  })();
+</script>
+</body>
+</html>
